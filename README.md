@@ -3,13 +3,12 @@
 **ViperMiniSEFirmwareTools 毒蝰迷你 SE 固件解放工具箱**  
 **ViperMiniSEFirmwareTools — Razer Viper Mini Signature Edition Firmware Unlock Toolkit**
 
-<!-- BILINGUAL_GUIDE_LINK -->
 > **完整中英使用说明与功能详解（含开/关对比 + 专业术语 + 大白话）**: 请阅读 [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)  
 > **Full Bilingual Usage & Feature Guide (ON/OFF + Technical + Plain Language)**: See [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md) | 中文技术说明见 [README.zh-CN.md](./README.zh-CN.md)
 
 ## 硬件与固件信息 / Hardware & Firmware Info
 
-- **Model / 型号**: Razer Viper Mini Signature Edition（毒蝰迷你 SE，USB 0x009E / 无线 0x009F） (Razer Viper Mini Signature Edition (USB 0x009E / Wireless 0x009F))
+- **Model / 型号**: Razer Viper Mini Signature Edition（毒蝰迷你 SE，USB 0x009E / 无线 0x009F）
 - **Sensor / 传感器**: Focus Pro 30K (PAW3950)
 - **Stock Base / 官方基线**: v1.05.00_r1
 - **Companion Driver / 配套驱动**: https://github.com/qimosakuyu/RazerConfig

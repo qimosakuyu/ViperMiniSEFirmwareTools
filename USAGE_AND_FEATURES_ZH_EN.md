@@ -28,8 +28,8 @@
 
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
 - **开了有什么用（ON）**: 传感器采样对齐 USB/无线轮询节拍，慢速跟枪与微调轨迹极其平滑均匀。
-- **关了有什么用（OFF）**: 传感器自由频率出数，理论极限延迟少约半个轮询周期（毒蝰迷你 SE 标配 HyperPolling 8K 接收器，8000Hz 下仅约 0.06ms，1000Hz 下约 0.5ms）。
-- **English**: Locks SPI frame sampling to the polling clock (`0D:48` bit0) for smoother tracking (~0.06ms at 8000Hz, ~0.5ms at 1000Hz).
+- **关了有什么用（OFF）**: 传感器自由频率出数，理论极限延迟少约半个轮询周期（毒蝰迷你 SE 标配 HyperPolling 8K 接收器，8000Hz 下平均约 0.06ms / 最坏 0.125ms，1000Hz 下平均约 0.5ms / 最坏 1.0ms）。
+- **English**: Locks SPI frame sampling to the polling clock (`0D:48` bit0) for smoother tracking (~0.06ms avg / 0.125ms max at 8000Hz; ~0.5ms avg / 1.0ms max at 1000Hz).
 
 ### 2.4 动态降频抑制 / CPI Downshift Disable（`05:44` bit6，默认 / 关闭）
 - **默认（`0x00`）vs 关闭降频（`0x40`）**: 禁止 PAW3950 在低速微动时自动降频，让极慢速微调与高速甩枪手感完全一致。

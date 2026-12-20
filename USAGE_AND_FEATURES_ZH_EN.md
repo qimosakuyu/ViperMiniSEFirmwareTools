@@ -9,53 +9,54 @@
 - **配套仓库 / Companion Repo**: https://github.com/qimosakuyu/RazerConfig
 - **开源协议 / License**: 自定义非商用与实质二次开发协议（可自用/改 UI/优化底层，严禁商用与原样搬运换皮，详见 LICENSE） / Non-Commercial & Substantive Derivative License (see LICENSE)
 
-## 2. 功能详解（开/关对比 + 专业术语 + 大白话 + English）
+## 2. 功能详解（真实寄存器 + 全部档位 + 大白话手感 / Detailed Features）
 
-### 2.1 本仓库实际固件能力（毒蝰迷你 SE · 009E/009F · PAW3950）
+### 2.1 本仓库实际固件能力与 RAM 自动重放（毒蝰迷你 SE · 009E/009F · PAW3950 · v1.03.00_r1 基线）
+- **实际能力**: 0B:86 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，通过 RazerConfig 完整解锁 PAW3950 的 8 项底层传感器高级功能（不含毒蝰 V3 Pro 专属硬件帧同步与 Flash 掉电持久化）。
+- **配套驱动**: RazerConfig v1.0.7+（`DEV_SPI_ALLOW` 完整支持）。
+- **大白话解释（断电边界）**: 刷完解锁固件后，鼠标开机默认保持原厂手感；你在 RazerConfig 里调好的全部传感器高级设置（最多记住 16 条）缓存在鼠标内存（RAM）中，切换 DPI 或回报率都不会冲掉。但因为没有写入 Flash，**鼠标彻底关电源开关或没电重启后会恢复原厂默认**，重开 RazerConfig 点一下配置档即可一键写回。
+- **English**: Adds a safe `0B:86` live SPI bridge (op=1/2/3/4) plus a 16-slot RAM replay table so your RazerConfig tweaks survive DPI/mode switches. Volatile across full power-off; does not include Viper V3 Pro hardware Frame Sync.
 
-- **实际能力**: 0B:86 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换重放（断电后恢复原厂，不含硬件帧同步或 Flash 掉电持久化）。
-- **配套驱动**: RazerConfig v1.0.7+（009E/009F）。
-- **English**: Live 0B:86 SPI read/write/clear/query + 16-slot RAM mode-tail replay (volatile across power-off; no hardware Frame Sync). Pair with RazerConfig v1.0.7+.
+### 2.2 传感器扫描帧率预设 / PAW3950 Sensor FPS Presets（`07:42` + `06:53` + `06:62`，共 8 档）
+- **全部可选档位**:
+  1. **20,000 FPS**（`0x11, 0x01, 0x01`）：锁定满血超高扫描帧率，取消低速动态降帧，慢速微调与突然甩枪起手最跟手（无线耗电最高）。
+  2. **13,000 FPS 候选**（`0x1A, 0x01, 0x01`）：中高恒定帧率，兼顾跟手度与续航。
+  3. **动态 / Dynamic**（`0x28, 0x03, 0x02`）：随手速自动变频，接近原厂平衡策略。
+  4. **出厂高帧 / Factory high**（`0x14, 0x01, 0x01`）：接近原厂竞技高帧参数。
+  5. **原厂运行时模式表 4 档**：固件高帧（`0x14, 0x02, 0x02`）、固件高 CPI（`0x25, 0x01, 0x01`）、固件模式 2（`0x28, 0x01, 0x01`）、固件低功耗（`0x28, 0x02, 0x01`）。
+- **English**: Unlocks all 8 verified PAW3950 frame-rate register triplets (`07:42`, `06:53`, `06:62`), from locked **20,000 FPS** down to Dynamic and 4 stock runtime mode tables.
 
-### 2.2 PAW3950 传感器高帧率预设 / PAW3950 Sensor High-FPS Presets
+### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
+- **开了有什么用（ON）**: 传感器采样对齐 USB/无线轮询节拍，慢速跟枪与微调轨迹极其平滑均匀。
+- **关了有什么用（OFF）**: 传感器自由频率出数，理论极限延迟少约半个轮询周期（毒蝰迷你 SE 标配 HyperPolling 8K 接收器，8000Hz 下仅约 0.06ms，1000Hz 下约 0.5ms）。
+- **English**: Locks SPI frame sampling to the polling clock (`0D:48` bit0) for smoother tracking (~0.06ms at 8000Hz, ~0.5ms at 1000Hz).
 
-- **开了有什么用（ON）**: 在 `RazerConfig` 中通过 `0B:86` 切换 PAW3950 高帧率预设（最高 20,000 FPS）：解除传感器低速动态降频，减少慢速微调与突然甩枪起手时的发飘感。
-- **关了有什么用（OFF）**: 切回原厂帧率档：恢复传感器原厂自适应变频策略，静止或慢速移动时自动降帧省电，无线续航回到官方水平。
-- **专业术语说明**: 通过 `0B:86` 实时写入 PAW3950 内部帧率控制寄存器组（`07:0x42` / `06:0x53` / `06:0x62`），解除原厂功耗降帧限制，保证高速甩枪与微调起始阶段维持恒定高采样率。
-- **大白话说明**: 原厂鼠标为了省电，手慢下来时传感器会偷偷降帧，突然甩枪那一瞬间偶尔会有轻微滞后感。开了高帧率预设就是让传感器一直满血待命，急停微调更脆；切回原厂档就更省电。
-- **English Guide**: **High-FPS Preset ON:** Writes PAW3950 FPS registers (`07:0x42` / `06:0x53` / `06:0x62`) via `0B:86` to keep internal capture rate pinned up to 20,000 FPS and eliminate dynamic downclocking lag. **Stock Preset:** Restores adaptive factory scaling for wireless battery life.
+### 2.4 动态降频抑制 / CPI Downshift Disable（`05:44` bit6，默认 / 关闭）
+- **默认（`0x00`）vs 关闭降频（`0x40`）**: 禁止 PAW3950 在低速微动时自动降频，让极慢速微调与高速甩枪手感完全一致。
+- **English**: Disables PAW3950 low-speed internal downshifting (`05:44` bit6: `0x00` default vs `0x40` disabled).
 
-### 2.3 硬件移动同步 / Motion Sync (USB/RF Sync)
+### 2.5 落地响应 / Landing Response（`0C:4D` + `18:54`，共 4 档）
+- **全部可选档位**: **6.25 ms 极短（`0x02/0x02`）**、**12.5 ms 适中（`0x04/0x04`）**、**450 ms 原厂（`0x90/0x90`）**、**固件高 CPI（`0x10/0x10`）**。
+- **大白话体感**: 低敏 FPS 频繁抬鼠落回垫子时，切到 **6.25 ms** 或 **12.5 ms** 落地秒跟手，不吞刚落地的前几毫米位移。
+- **English**: Controls tracking recovery time after landing (`0C:4D` + `18:54`): 6.25 ms Raw, 12.5 ms Balanced, 450 ms Stock, or FW High-CPI.
 
-- **开了有什么用（ON）**: 开启 Motion Sync：传感器每次采样都对齐 USB/无线轮询节拍，微调和慢速跟枪的轨迹极其平滑均匀，消除采样与回报错位带来的微抖。
-- **关了有什么用（OFF）**: 关闭 Motion Sync：传感器按自身自由频率出数，主机来查就直接拿最新值，理论极限延迟可少约半个轮询周期（8000Hz 下仅约 0.06ms，1000Hz 下约 0.5ms）。
-- **专业术语说明**: 将光学传感器 SPI 帧采样周期与 USB SOF / 2.4GHz 射频发包时钟锁相，消除采样时钟与轮询时钟不同步导致的拍频抖动（Polling Interval Jitter），代价是引入不超过半个轮询周期的确定性相位等待延迟。
-- **大白话说明**: 开了以后传感器踩着电脑节奏交作业，跟枪丝滑不抖；关了就是不等节拍直接抢跑，极客测试延迟略低一点点，但在 2K/4K/8K 回报率下这个延迟差几乎感觉不到，追求稳健跟枪建议开。
-- **English Guide**: **ON:** Phase-locks sensor SPI sampling to USB/RF polling intervals, eliminating beat-frequency jitter for ultra-smooth tracking. **OFF:** Runs unsynchronized for ~0.5 poll period lower theoretical latency (0.5ms @ 1kHz, 0.06ms @ 8kHz) with slightly less uniform intervals.
+### 2.6 静止微动死区 / Static Deadzone（`06:6B` bit0..5，共 3 档）
+- **全部可选档位**: **全关 Raw（`0x00`）**、**轻度原厂（`0x20`）**、**强防震（`0x3F`）**。
+- **大白话体感**: 追求零死区极致微调选 **全关 Raw**；桌面易共振导致准星自漂选 **强防震**。
+- **English**: Stationary micro-jitter deadzone (`06:6B` mask `0x3F`): Off/Raw (`0x00`), Clean/Stock (`0x20`), or Steady (`0x3F`).
 
-### 2.4 禁用传感器休眠 / Disable Sensor Rest Mode
+### 2.7 高 DPI 平滑（波纹控制） / High-DPI Smoothing & Ripple Control（`0D:4F` mask `0x83`，共 4 档）
+- **全部可选档位**: **全关 Raw（`0x00`）**、**轻度原厂（`0x80`）**、**中度（`0x81`）**、**重度（`0x82`）**。
+- **大白话体感**: 4 档分级调节，日常 400–3200 DPI 选 **全关 Raw** 零滤波延迟最干脆；超高 DPI（6400+）再按需开启中/重度平滑。
+- **English**: 4-step high-DPI smoothing filter (`0D:4F` mask `0x83`): Off/Raw (`0x00`), Light (`0x80`), Medium (`0x81`), Heavy (`0x82`).
 
-- **开了有什么用（ON）**: 开启禁用休眠：传感器永不进入 Rest1/Rest2/Rest3 低功耗降频态，架枪几秒不动再瞬间拉枪零唤醒延迟。
-- **关了有什么用（OFF）**: 关闭禁用休眠（原厂默认）：鼠标静止片刻后自动降频休眠，大幅延长无线续航，轻微移动即可唤醒。
-- **专业术语说明**: 置位光学传感器休眠禁止标志位（PAW3950 寄存器 0:0x40 bit7 对应 Run/Rest 休眠控制位），阻止内部状态机从 Run 态切入低帧率 Rest 态，彻底消除静止架点后的首帧唤醒延迟。
-- **大白话说明**: 打狙架点不动时，原厂鼠标过一会儿会让传感器打个盹，突然出人拉枪那一下会慢半拍。开了禁用休眠就是让传感器一直瞪大眼睛不睡觉，架枪秒拉最跟手；代价是无线掉电会明显变快。
-- **English Guide**: **ON:** Forces the sensor to stay in active Run mode (PAW3950 reg 0:0x40 bit7), eliminating wake-up lag after holding an angle stationary. **OFF (Stock):** Allows automatic Rest1/2/3 sleep states for much longer wireless battery life.
+### 2.8 直线修正 / Angle Snapping（`00:56`，开 `0x0D` / 关 `0x00`）
+- **开（`0x0D`）vs 关（`0x00`，FPS 推荐）**: 开了把接近水平/垂直的手抖拉直，FPS 竞技玩家建议保持关闭。
+- **English**: On-sensor angle snapping (`00:56`: `0x0D` ON vs `0x00` OFF).
 
-### 2.5 直线修正 / Angle Snapping
-
-- **开了有什么用（ON）**: 开启直线修正：传感器内部算法会把接近水平或垂直的轻微手抖拉直，画直线、拉横向爆头线更稳。
-- **关了有什么用（OFF）**: 关闭直线修正（FPS 推荐）：100% 输出真实手部微调轨迹，斜向微调和精细跟枪完全不被算法干预。
-- **专业术语说明**: 使能光学传感器内部直线预测滤波器（PAW3950 寄存器 0:0x56 写入 0x0D，关闭为 0x00），对低幅值正交轴分量施加抑制阈值以拟合水平/垂直直线。
-- **大白话说明**: 开了以后系统会帮你把歪一点的横线/竖线强行掰直，适合绘图或只拉纯水平线；但打 FPS 精细跟枪和斜着拉枪时会感觉被吸附发黏，竞技玩家默认关掉。
-- **English Guide**: **ON:** Enables on-sensor straight-line prediction (PAW3950 reg 0:0x56 = 0x0D) to smooth out minor vertical/horizontal wobble. **OFF (Recommended for FPS):** Raw unmodified 1:1 tracking with zero line magnetism.
-
-### 2.6 波纹控制 / Ripple Control
-
-- **开了有什么用（ON）**: 开启波纹控制：对超高 DPI（如 6400+）下的高频光学噪点做平滑滤波，减少光标微小锯齿抖动。
-- **关了有什么用（OFF）**: 关闭波纹控制（低中 DPI 推荐）：零滤波延迟，传感器原始位移直接输出，微调最干脆。
-- **专业术语说明**: 启用传感器内部高 CPI 平滑滤波器以抑制超高分辨率下的抖动纹波，但会引入少量多帧均值平滑滞后。
-- **大白话说明**: 只有你用超高 DPI 光标自己发颤时才需要开；平时用 400/800/1600/3200 DPI 的玩家务必关掉，关了才是最纯粹无延迟的原始手感。
-- **English Guide**: **ON:** Smooths high-frequency jitter at very high DPIs (6400+), adding slight smoothing latency. **OFF (Recommended for 400–3200 DPI):** Zero smoothing, raw immediate sensor output.
+### 2.9 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
+- **开 vs 关**: 开启后阻止传感器进入低功耗休眠，架枪静止几秒再瞬间拉枪零唤醒延迟；代价是无线续航缩短，建议打排位开、日常关。
+- **English**: Sets `00:40` bit7 to prevent Rest states, eliminating wake latency at the expense of wireless battery life.
 
 ## 3. 使用说明与安全回滚 / Usage & Safe Rollback Guide
 

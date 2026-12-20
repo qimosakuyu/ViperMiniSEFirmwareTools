@@ -1,0 +1,16 @@
+{
+  "model": "毒蝰迷你 SE (009F/009E)",
+  "stock_base": "v1.05.00_r1",
+  "sensor": "Focus Pro 30K (PAW3950)",
+  "verification": "Unicorn 11/11 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
+  "files": {
+    "ViperMiniSE_009F009E_Unlock_v1.99.00.exe": {
+      "size_bytes": 4614082,
+      "sha256": "23ccf0faf90dff9b77b6c4c4d43fe45f5588170b832b6bcd5eb8d6f885ed61a7"
+    },
+    "ViperMiniSE_009F009E_Rollback_v1.05.00.exe": {
+      "size_bytes": 4613946,
+      "sha256": "acc2da32d2164fb65b427872f492e0bbae73e888ccaf7afab992b4a69c2c300c"
+    }
+  }
+}

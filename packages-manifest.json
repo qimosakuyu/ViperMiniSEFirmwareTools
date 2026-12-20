@@ -1,0 +1,37 @@
+{
+  "model": "Razer Viper Mini Signature Edition",
+  "pids": {
+    "wired": "009E",
+    "wireless": "009F"
+  },
+  "updated_at": "2026-12-20",
+  "distributed_binaries": false,
+  "physical_flash_verified": false,
+  "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
+  "official_input": {
+    "name": "ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe",
+    "version": "v1.05.00_r1",
+    "bytes": 4623936,
+    "sha256": "eeb7aa01cb2dbdd01f584ff487e246abf402588a009dc5c699b7d6bf788c60a0"
+  },
+  "packages": [
+    {
+      "role": "unlock",
+      "name": "ViperMiniSE_009F009E_Unlock_v1.99.00.exe",
+      "version": "v1.99.00",
+      "bytes": 4614066,
+      "sha256": "2dc6d3ab77ca3937741f4fda201c9cb7391c2027514e20c377a3b69922733a62",
+      "physical_flash_verified": false,
+      "notes": "Local unlocked candidate package with STOCK_SPI_READ write readback (454B hook_0b86_vmse + 206B replay_vmse, 16-slot RAM mode-tail replay; not distributed in this repository)."
+    },
+    {
+      "role": "rollback",
+      "name": "ViperMiniSE_009F009E_Rollback_v1.05.00.exe",
+      "version": "v1.05.00",
+      "bytes": 4613946,
+      "sha256": "acc2da32d2164fb65b427872f492e0bbae73e888ccaf7afab992b4a69c2c300c",
+      "physical_flash_verified": false,
+      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository)."
+    }
+  ]
+}

@@ -98,6 +98,7 @@ void overlay(void) {
             STOCK_SPI_WRITE(0x7Fu, bank);
         }
         STOCK_SPI_WRITE(reg, val);
+        uint8_t got = (uint8_t)STOCK_SPI_READ(reg);
         if (bank != 0u) {
             STOCK_SPI_WRITE(0x7Fu, 0u);
         }
@@ -110,7 +111,7 @@ void overlay(void) {
         pkt[8] = 0xAAu;
         pkt[9] = bank;
         pkt[10] = reg;
-        pkt[11] = val;
+        pkt[11] = got;
         return;
     }
 

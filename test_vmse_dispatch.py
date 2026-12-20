@@ -16,6 +16,7 @@ Offline Unicorn simulation only. No real hardware or flashing claims.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 from pathlib import Path
@@ -34,20 +35,20 @@ from unicorn.arm_const import (
 )
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-sys.path[:0] = [str(ROOT / "stage10" / "v2_dispatch"), str(ROOT / "stage3")]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
-from build_v2_rollback_offline import (
+from sfx_utils import (
     ZIP_LEN_OFFSET,
     ZIP_START_OFFSET,
     decode_ihex,
     parse_dotnet_resources,
+    resolve_stock_exe,
+    resolve_tool,
 )
 
-OFFICIAL_EXE = Path(
-    r"C:\Users\Administrator\Downloads\ViperV4Pro_00E600E5_FirmwareUpdater_v1.04.01等13项文件\ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe"
-)
-ZIG_EXE = Path(r"C:\Users\Administrator\Documents\ChatGPT\达妮娅\.compiler\ziglang\zig.exe")
+OFFICIAL_EXE = resolve_stock_exe("VMSE_STOCK", "ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe")
+ZIG_EXE = resolve_tool("ZIG_EXE", "zig")
 
 BASE = 0x00010000
 SIZE = 0x13D04
@@ -373,6 +374,15 @@ def verify_xor(resp: bytes) -> bool:
 
 
 def main() -> None:
+    global OFFICIAL_EXE, ZIG_EXE
+    ap = argparse.ArgumentParser(description="Offline Unicorn verification for Viper Mini SE 0B:86")
+    ap.add_argument("--official", default=None, help="Path to stock Viper Mini SE v1.05.00_r1 updater EXE")
+    ap.add_argument("--zig", default=None, help="Path to zig executable (or set ZIG_EXE)")
+    args = ap.parse_args()
+    if args.official:
+        OFFICIAL_EXE = Path(args.official)
+    if args.zig:
+        ZIG_EXE = Path(args.zig)
     stock = load_dev2()
     patched, windows, hook_code, replay_code = build_patched_image(stock)
     print(f"COMPILED hook_0b86_vmse.c (-Oz): {len(hook_code)}/{windows[0]['spare']} B @ 0x{windows[0]['cave']:X} sha256={hashlib.sha256(hook_code).hexdigest()}")

@@ -79,10 +79,11 @@ void overlay(void) {
         return;
     }
 
+    uint32_t key = 0u, cnt = 0u, slot = 0u;
     if (op == 1u) {
-        uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
-        uint32_t cnt = persist_valid(ram) ? ram[2] : 0u;
-        uint32_t slot = cnt;
+        key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
+        cnt = persist_valid(ram) ? ram[2] : 0u;
+        slot = cnt;
         for (uint32_t i = 0u; i < cnt; i++) {
             if ((ram[3u + i] & 0xFFFF00u) == key) {
                 slot = i;
@@ -94,34 +95,25 @@ void overlay(void) {
             pkt[8] = 0xEEu;
             return;
         }
-        if (bank != 0u) {
-            STOCK_SPI_WRITE(0x7Fu, bank);
-        }
+    }
+
+    if (bank != 0u) {
+        STOCK_SPI_WRITE(0x7Fu, bank);
+    }
+    if (op == 1u) {
         STOCK_SPI_WRITE(reg, val);
-        uint8_t got = (uint8_t)STOCK_SPI_READ(reg);
-        if (bank != 0u) {
-            STOCK_SPI_WRITE(0x7Fu, 0u);
-        }
+    }
+    uint8_t got = (uint8_t)STOCK_SPI_READ(reg);
+    if (bank != 0u) {
+        STOCK_SPI_WRITE(0x7Fu, 0u);
+    }
+    if (op == 1u) {
         ram[0] = PERSIST_MAGIC1;
         ram[1] = PERSIST_MAGIC2;
         ram[3u + slot] = key | (uint32_t)val;
         if (slot == cnt) {
             ram[2] = cnt + 1u;
         }
-        pkt[8] = 0xAAu;
-        pkt[9] = bank;
-        pkt[10] = reg;
-        pkt[11] = got;
-        return;
-    }
-
-    /* op == 2 (READ) */
-    if (bank != 0u) {
-        STOCK_SPI_WRITE(0x7Fu, bank);
-    }
-    uint8_t got = (uint8_t)STOCK_SPI_READ(reg);
-    if (bank != 0u) {
-        STOCK_SPI_WRITE(0x7Fu, 0u);
     }
     pkt[8] = 0xAAu;
     pkt[9] = bank;

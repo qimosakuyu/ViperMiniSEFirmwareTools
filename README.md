@@ -33,7 +33,7 @@
 - **步骤 1（自备官方原版）**：前往[雷蛇官方支持页](https://mysupport.razer.com)搜索并下载 `Viper Mini Signature Edition` 官方原版升级器 `v1.05.00_r1`。
 - **步骤 2（本地合成解锁包与回滚包）**：
 ```powershell
-python build_vmse_exe_offline.py --official ".\ViperMiniSE_009F009E_FirmwareUpdater_v1.05.00_r1.exe" --out-dir ".\out"
+python build_vmse_exe_offline.py --official ".\ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe" --out-dir ".\out"
 # （可选）运行离线 Unicorn 仿真测试（需先 pip install unicorn）：
 python test_vmse_dispatch.py
 ```

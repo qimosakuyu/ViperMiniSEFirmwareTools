@@ -736,6 +736,15 @@ def run_all() -> None:
     assert h._r32(GPIOTE_CONFIG0) == 0 and h.ppi_chen == 0 and h.sensor[(7, 0x42)] == 0x2D
     ok("T24 Wired transport disarm & restore", "disarmed HW and restored 0x2D")
 
+    # T25: Internal firmware version reported via 00:81 / 00:87 bumped to v1.99.00
+    h = FrameSyncHarness(patched, meta)
+    h.uc.mem_write(0x200316A6, patched[bv.INTERNAL_VER_VA - bv.BASE : bv.INTERNAL_VER_VA - bv.BASE + 16])
+    r81 = h.call_0b86(b"", cmd_class=0x00, cmd_id=0x81, data_size=2)
+    r87 = h.call_0b86(b"", cmd_class=0x00, cmd_id=0x87, data_size=4)
+    assert r81[0] == 2 and r81[8:10] == bytes([1, 99])
+    assert r87[0] == 2 and r87[8:12] == bytes([1, 99, 0, 0])
+    ok("T25 Internal FW version (00:81 / 00:87)", "reports v1.99.00 (01 63 00 00)")
+
     print(f"\nALL {passed}/{passed} VMSE FRAME SYNC TESTS PASSED! (Dev2={len(patched)} B, SHA256={meta['dev2_sha256'][:16]}...)")
 
 

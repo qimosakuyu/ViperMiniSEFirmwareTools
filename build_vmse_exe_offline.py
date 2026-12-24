@@ -88,18 +88,26 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: by
     return bytes(res_mut), patched_lines
 
 
-def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str) -> dict:
+def build_sfx(
+    official_exe: Path,
+    output_exe: Path,
+    dev2_target: bytes | None,
+    gate_ver: str,
+    preloaded: tuple[bytes, zipfile.ZipFile, bytes, bytes, bytes] | None = None,
+) -> dict:
     assert official_exe.is_file(), f"Missing {official_exe}"
     assert official_exe.resolve() != output_exe.resolve(), "Refusing to overwrite official EXE"
 
-    raw = official_exe.read_bytes()
-    orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
-    old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
-    res_bytes = old_zip.read("DeviceUpdater.resources")
-    entries = parse_dotnet_resources(res_bytes)
-
-    off_dev1 = decode_ihex(entries, "Dev1FWLine")
-    off_dev2 = decode_ihex(entries, "Dev2FWLine")
+    if preloaded is None:
+        raw = official_exe.read_bytes()
+        orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
+        old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
+        res_bytes = old_zip.read("DeviceUpdater.resources")
+        entries = parse_dotnet_resources(res_bytes)
+        off_dev1 = decode_ihex(entries, "Dev1FWLine")
+        off_dev2 = decode_ihex(entries, "Dev2FWLine")
+    else:
+        raw, old_zip, res_bytes, off_dev1, off_dev2 = preloaded
     assert len(off_dev2) == SIZE
 
     expected_dev2 = off_dev2 if dev2_target is None else dev2_target
@@ -132,7 +140,7 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
         tmp_out.write_bytes(final_exe)
         rb = tmp_out.read_bytes()
         assert calc_pe_checksum(rb) == struct.unpack_from("<I", rb, csum_off)[0], "PE CheckSum mismatch"
-        assert struct.unpack_from("<II", rb, dd_off + 32) == (0, 0), "Cert table not zeroed"
+        assert struct.unpack_from("<II", rb, dd_off + 4 * 8) == (0, 0), "Cert table not zeroed"
         rb_zip_len, = struct.unpack_from("<Q", rb, ZIP_LEN_OFFSET)
         assert rb_zip_len == len(zip_bytes), "ZIP len mismatch"
         rb_zip = zipfile.ZipFile(io.BytesIO(rb[ZIP_START_OFFSET : ZIP_START_OFFSET + rb_zip_len]), "r")
@@ -170,15 +178,18 @@ def main() -> None:
     raw = official_exe.read_bytes()
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
     old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
-    entries = parse_dotnet_resources(old_zip.read("DeviceUpdater.resources"))
+    res_bytes = old_zip.read("DeviceUpdater.resources")
+    entries = parse_dotnet_resources(res_bytes)
+    stock_dev1 = decode_ihex(entries, "Dev1FWLine")
     stock_dev2 = decode_ihex(entries, "Dev2FWLine")
     patched_dev2, _, _, _ = build_patched_image(stock_dev2)
+    preloaded = (raw, old_zip, res_bytes, stock_dev1, stock_dev2)
 
     unlock_out = out_dir / f"ViperMiniSE_009F009E_Unlock_v{UPGRADE_GATE_VER}.exe"
     rollback_out = out_dir / f"ViperMiniSE_009F009E_Rollback_v{STOCK_VER}.exe"
 
-    r_unlock = build_sfx(official_exe, unlock_out, patched_dev2, UPGRADE_GATE_VER)
-    r_roll = build_sfx(official_exe, rollback_out, None, ROLLBACK_GATE_VER)
+    r_unlock = build_sfx(official_exe, unlock_out, patched_dev2, UPGRADE_GATE_VER, preloaded)
+    r_roll = build_sfx(official_exe, rollback_out, None, ROLLBACK_GATE_VER, preloaded)
     print("UNLOCK  :", r_unlock)
     print("ROLLBACK:", r_roll)
     print("VMSE_EXES_VERIFIED_OK")

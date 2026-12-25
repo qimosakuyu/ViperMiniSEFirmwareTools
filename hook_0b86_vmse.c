@@ -28,7 +28,7 @@ void overlay(void) {
     uint8_t op = p[8];
     if (op == 0x1Fu && p[5] >= 17u) {
         const uint8_t *t;
-        __asm__("mov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x63,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xD7,0x64" : "=l"(t));
+        __asm__ volatile(".align 2\n\tmov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x63,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xD7,0x64" : "=l"(t));
         p[8] = 0xAAu;
         for (uint32_t i = 0u; i < 16u; ++i) p[9u + i] = (uint8_t)(t[i] ^ 0x5Au);
         return;
@@ -49,7 +49,7 @@ void overlay(void) {
         stamp = 1u; out = 0u;
     } else if (op < 3u) {
         bank = p[9]; reg = p[10]; uint8_t val = p[11];
-        if (bank > 0x18u || reg >= 0x7Fu) { p[0] = 5u; return; }
+        if (bank > 0x18u || reg >= 0x7Fu || (op == 2u && val != 0u)) { p[0] = 5u; return; }
         if (*SPI_BUSY_FLAG != 0u) { p[0] = 3u; p[8] = 0xBBu; return; }
         uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
         uint32_t slot = cnt;
@@ -63,12 +63,12 @@ void overlay(void) {
         if (op == 1u) STOCK_SPI_WRITE(reg, val);
         out = (uint8_t)STOCK_SPI_READ(reg);
         if (bank) STOCK_SPI_WRITE(0x7Fu, 0u);
-        if (op == 1u) {
+        if (op == 1u && out == val) {
             ram[3u + slot] = key | (uint32_t)val;
             new_cnt = (slot == cnt) ? (cnt + 1u) : cnt;
             stamp = 1u;
         }
     }
-    if (stamp) { ram[0] = m; ram[1] = ~m; ram[2] = new_cnt; }
+    if (stamp) { ram[2] = new_cnt; __asm__ volatile("" ::: "memory"); ram[0] = m; ram[1] = ~m; }
     p[8] = 0xAAu; p[9] = bank; p[10] = reg; p[11] = out;
 }

@@ -19,8 +19,8 @@
       "role": "unlock",
       "name": "ViperMiniSE_009F009E_Unlock_v1.99.00.exe",
       "version": "v1.99.00",
-      "bytes": 4614066,
-      "sha256": "2dc6d3ab77ca3937741f4fda201c9cb7391c2027514e20c377a3b69922733a62",
+      "bytes": 4614091,
+      "sha256": "eb7d73dc59cdb64628b089c5bb8bb96e7aac9b45e3921762f3930c064a77d212",
       "physical_flash_verified": false,
       "notes": "Local unlocked candidate package with STOCK_SPI_READ write readback (444B hook_0b86_vmse + 202B replay_vmse, 16-slot RAM mode-tail replay; not distributed in this repository)."
     },

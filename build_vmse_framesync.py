@@ -631,6 +631,9 @@ def main() -> None:
 
     official_exe = resolve_stock_exe("VMSE_STOCK", OFFICIAL_FILENAME, args.official)
     out_dir = resolve_out_dir(HERE, args.out_dir)
+    got_sha = hashlib.sha256(official_exe.read_bytes()).hexdigest().lower()
+    exp_sha = "eeb7aa01cb2dbdd01f584ff487e246abf402588a009dc5c699b7d6bf788c60a0"
+    assert got_sha == exp_sha, f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}"
     stock_dev2 = load_stock_dev2(official_exe)
     patched_dev2, meta = build_framesync_image(stock_dev2, txpower8=args.txpower8)
     print("BUILD META:", meta)

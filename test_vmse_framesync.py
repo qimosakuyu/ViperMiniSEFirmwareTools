@@ -109,7 +109,7 @@ def load_stock() -> bytes:
     env_p = os.environ.get("VMSE_STOCK")
     if env_p and Path(env_p).is_file():
         return bv.load_stock_dev2(Path(env_p))
-    bin_p = Path(r"C:\Users\Administrator\AppData\Local\Temp\ghidra_re\vmse_dev2.bin")
+    bin_p = Path(os.environ.get("TEMP", ".")) / "ghidra_re" / "vmse_dev2.bin"
     if bin_p.is_file():
         return bin_p.read_bytes()
     return bv.load_stock_dev2(bv.resolve_stock_exe("VMSE_STOCK", bv.OFFICIAL_FILENAME))

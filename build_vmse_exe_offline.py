@@ -176,6 +176,9 @@ def main() -> None:
     out_dir = resolve_out_dir(HERE, args.out_dir)
 
     raw = official_exe.read_bytes()
+    got_sha = hashlib.sha256(raw).hexdigest().lower()
+    exp_sha = "eeb7aa01cb2dbdd01f584ff487e246abf402588a009dc5c699b7d6bf788c60a0"
+    assert got_sha == exp_sha, f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}"
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
     old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
     res_bytes = old_zip.read("DeviceUpdater.resources")

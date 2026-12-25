@@ -22,7 +22,7 @@
       "bytes": 4614066,
       "sha256": "2dc6d3ab77ca3937741f4fda201c9cb7391c2027514e20c377a3b69922733a62",
       "physical_flash_verified": false,
-      "notes": "Local unlocked candidate package with STOCK_SPI_READ write readback (454B hook_0b86_vmse + 206B replay_vmse, 16-slot RAM mode-tail replay; not distributed in this repository)."
+      "notes": "Local unlocked candidate package with STOCK_SPI_READ write readback (444B hook_0b86_vmse + 202B replay_vmse, 16-slot RAM mode-tail replay; not distributed in this repository)."
     },
     {
       "role": "rollback",

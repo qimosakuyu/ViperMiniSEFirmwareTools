@@ -31,17 +31,17 @@
 
 ## 离线复现与校验（3 步本地合成） / 3-Step Offline Build
 
-- **前置环境**：Windows + Python 3.10+。
+- **前置环境**：Windows + Python 3.10+ + `unicorn`（`pip install unicorn`）；构建基础 `0B:86` 版及运行 `test_vmse_dispatch.py` 需安装 `zig`（加入 `PATH` 或设 `ZIG_EXE`）；构建满血帧同步版需安装 `arm-none-eabi-gcc`（加入 `PATH` 或设 `ARM_GCC_DIR` / `ARM_NONE_EABI_GCC`）。
 - **步骤 1（自备官方原版）**：前往[雷蛇官方支持页](https://mysupport.razer.com)搜索并下载 `Viper Mini Signature Edition` 官方原版升级器 `v1.05.00_r1`。
 - **步骤 2（本地合成解锁包与回滚包）**：
 ```powershell
-# 满血硬件帧同步版（需 ARM GCC 14.2.1 + unicorn）：
+# 满血硬件帧同步版（需 arm-none-eabi-gcc + unicorn）：
 python build_vmse_framesync.py --official ".\ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe" --out-dir ".\out"
 python test_vmse_framesync.py
 
-# 基础 0B:86 解锁版：
+# 基础 0B:86 解锁版（需 zig + unicorn）：
 python build_vmse_exe_offline.py --official ".\ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe" --out-dir ".\out"
-python test_vmse_dispatch.py
+python test_vmse_dispatch.py --official ".\ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe"
 ```
 - **步骤 3（核对 SHA-256）**：
 ```powershell

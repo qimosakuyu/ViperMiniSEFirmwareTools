@@ -12,10 +12,10 @@
 ## 2. 功能详解（真实寄存器 + 全部档位 + 大白话手感 / Detailed Features）
 
 ### 2.1 本仓库实际固件能力与 RAM 自动重放（毒蝰迷你 SE · 009E/009F · PAW3950 · v1.05.00_r1 基线）
-- **实际能力**: 0B:86 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，通过 RazerConfig 完整解锁 PAW3950 的 8 项底层传感器高级功能（不含毒蝰 V3 Pro 专属硬件帧同步与 Flash 掉电持久化）。
+- **实际能力**: 0B:86 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，通过 RazerConfig 完整解锁 PAW3950 的 8 项底层传感器高级功能（基础 0B:86 解锁包不含硬件帧同步；如需硬件帧同步请使用同仓库 build_vmse_framesync.py 离线合成，均未做真机实测）。
 - **配套驱动**: RazerConfig v1.0.7+（`DEV_SPI_ALLOW` 完整支持）。
 - **大白话解释（断电边界）**: 刷完解锁固件后，鼠标开机默认保持原厂手感；你在 RazerConfig 里调好的全部传感器高级设置（最多记住 16 条）缓存在鼠标内存（RAM）中，切换 DPI 或回报率都不会冲掉。但因为没有写入 Flash，**鼠标彻底关电源开关或没电重启后会恢复原厂默认**，重开 RazerConfig 点一下配置档即可一键写回。
-- **English**: Adds a safe `0B:86` live SPI bridge (op=1/2/3/4) plus a 16-slot RAM replay table so your RazerConfig tweaks survive DPI/mode switches. Volatile across full power-off; does not include Viper V3 Pro hardware Frame Sync.
+- **English**: Adds a safe `0B:86` live SPI bridge (op=1/2/3/4) plus a 16-slot RAM replay table so your RazerConfig tweaks survive DPI/mode switches. Volatile across full power-off; baseline 0B:86 package omits hardware Frame Sync (use build_vmse_framesync.py in this repo for the offline-verified Frame Sync variant; no physical flash test).
 
 ### 2.2 传感器扫描帧率预设 / PAW3950 Sensor FPS Presets（`07:42` + `06:53` + `06:62`，共 8 档）
 - **全部可选档位**:

@@ -95,8 +95,10 @@ def build_sfx(
     gate_ver: str,
     preloaded: tuple[bytes, zipfile.ZipFile, bytes, bytes, bytes] | None = None,
 ) -> dict:
-    assert official_exe.is_file(), f"Missing {official_exe}"
-    assert official_exe.resolve() != output_exe.resolve(), "Refusing to overwrite official EXE"
+    if not (official_exe.is_file()):
+        raise RuntimeError(f"Missing {official_exe}")
+    if not (official_exe.resolve() != output_exe.resolve()):
+        raise RuntimeError("Refusing to overwrite official EXE")
 
     if preloaded is None:
         raw = official_exe.read_bytes()
@@ -178,7 +180,8 @@ def main() -> None:
     raw = official_exe.read_bytes()
     got_sha = hashlib.sha256(raw).hexdigest().lower()
     exp_sha = "eeb7aa01cb2dbdd01f584ff487e246abf402588a009dc5c699b7d6bf788c60a0"
-    assert got_sha == exp_sha, f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}"
+    if not (got_sha == exp_sha):
+        raise RuntimeError(f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}")
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
     old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
     res_bytes = old_zip.read("DeviceUpdater.resources")

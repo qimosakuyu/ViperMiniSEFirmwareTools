@@ -752,6 +752,20 @@ def run_all() -> None:
         assert patched_8dbm[va - bv.BASE : va - bv.BASE + 2] == b"\x08\x21"
     ok("T26 Optional +8 dBm RADIO->TXPOWER (--txpower8)", "verified +4 dBm default & +8 dBm opt-in")
 
+    # T27 (P0-03 L3-seal regression): Stock GPIO branch @ 0x1AC26 MUST reach 0x1AD5E via 0x1AC88 trampoline
+    h27 = FrameSyncHarness(patched, meta)
+    trace27 = []
+    def _hook27(uc, addr, sz, _):
+        trace27.append(addr)
+        if addr == 0x0001AD5E:
+            uc.emu_stop()
+    hh_id = h27.uc.hook_add(UC_HOOK_CODE, _hook27)
+    h27.uc.reg_write(UC_ARM_REG_R0, 1)
+    h27.uc.emu_start(0x0001AC20 | 1, 0x0001AD68, count=20)
+    h27.uc.hook_del(hh_id)
+    assert trace27 == [0x1AC20, 0x1AC22, 0x1AC26, 0x1AC88, 0x1AD5E], f"T27 GPIO trampoline broken: {[hex(x) for x in trace27]}"
+    ok("T27 P0-03 GPIO trampoline @ 0x1AC26->0x1AC88->0x1AD5E", "verified clean jump without D2 hijack")
+
     print(f"\nALL {passed}/{passed} VMSE FRAME SYNC TESTS PASSED! (Dev2={len(patched)} B, SHA256={meta['dev2_sha256'][:16]}...)")
 
 

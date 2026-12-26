@@ -83,7 +83,7 @@ ELF_SLOTS = {
     ".text.d3":   (0x00010A80, 68),
     ".text.d4":   (0x0001AF94, 56),
     ".text.d5":   (0x0001AEF4, 38),
-    ".text.d6":   (0x0001AC70, 26),
+    ".text.d6":   (0x0001AC70, 24),
 }
 
 OFFICIAL_FILENAME = "ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe"
@@ -587,6 +587,13 @@ def build_framesync_image(stock_img: bytes, *, txpower8: bool = False) -> tuple[
     mut[0x0001AED4 - BASE : 0x0001AED4 - BASE + len(d5_code)] = d5_code
     d6_code = _build_loop_d6()
     mut[0x0001AC4E - BASE : 0x0001AC4E - BASE + len(d6_code)] = d6_code
+    # Preserve stock GPIO branch at 0x0001AC26 (stock: beq #0x1AD24 -> b #0x1AD5E)
+    # by placing a 2B trampoline at 0x0001AC88 (unused 2B tail after 24B SLOT_D6)
+    # and retargeting 0x0001AC26 -> beq #0x1AC88.
+    if mut[0x0001AC26 - BASE : 0x0001AC26 - BASE + 2] != encode_beq16(0x0001AC26, 0x0001AD24):
+        raise RuntimeError("Unexpected instruction at 0x0001AC26")
+    mut[0x0001AC26 - BASE : 0x0001AC26 - BASE + 2] = encode_beq16(0x0001AC26, 0x0001AC88)
+    mut[0x0001AC88 - BASE : 0x0001AC88 - BASE + 2] = encode_b16(0x0001AC88, 0x0001AD5E)
 
     # 4. Place compiled ELF sections into their verified slots
     for sec_name, sec_bytes in sections.items():
@@ -633,7 +640,8 @@ def main() -> None:
     out_dir = resolve_out_dir(HERE, args.out_dir)
     got_sha = hashlib.sha256(official_exe.read_bytes()).hexdigest().lower()
     exp_sha = "eeb7aa01cb2dbdd01f584ff487e246abf402588a009dc5c699b7d6bf788c60a0"
-    assert got_sha == exp_sha, f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}"
+    if not (got_sha == exp_sha):
+        raise RuntimeError(f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}")
     stock_dev2 = load_stock_dev2(official_exe)
     patched_dev2, meta = build_framesync_image(stock_dev2, txpower8=args.txpower8)
     print("BUILD META:", meta)

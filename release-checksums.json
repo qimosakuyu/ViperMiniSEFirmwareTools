@@ -5,7 +5,7 @@
   "verification": "Unicorn 11/11 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
   "files": {
     "ViperMiniSE_009F009E_Unlock_v1.99.00.exe": {
-      "size_bytes": 4614066,
+      "size_bytes": 4614091,
       "sha256": "eb7d73dc59cdb64628b089c5bb8bb96e7aac9b45e3921762f3930c064a77d212"
     },
     "ViperMiniSE_009F009E_Rollback_v1.05.00.exe": {

@@ -4,7 +4,7 @@
     "wired": "009E",
     "wireless": "009F"
   },
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-26",
   "distributed_binaries": false,
   "physical_flash_verified": false,
   "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",

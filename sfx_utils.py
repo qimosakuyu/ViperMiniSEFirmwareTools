@@ -16,6 +16,8 @@ def read_7bit_int(data: bytes, pos: int) -> tuple[int, int]:
     val = 0
     shift = 0
     while True:
+        if pos >= len(data):
+            raise ValueError("7-bit encoded integer truncated")
         b = data[pos]
         pos += 1
         val |= (b & 0x7F) << shift
@@ -70,21 +72,36 @@ def decode_ihex(entries: dict, prefix: str) -> bytes:
     base = 0
     for _, line in items:
         s = line.strip()
-        assert s.startswith(":"), f"Invalid Intel HEX line: {s[:20]}"
+        if not s.startswith(":"):
+            raise ValueError(f"Invalid Intel HEX line: {s[:20]}")
         rec = bytes.fromhex(s[1:])
-        assert len(rec) >= 5 and len(rec) == 5 + rec[0] and (sum(rec) & 0xFF) == 0, f"Invalid Intel HEX record: {s[:20]}"
+        if len(rec) < 5 or len(rec) != 5 + rec[0] or (sum(rec) & 0xFF) != 0:
+            raise ValueError(f"Invalid Intel HEX record: {s[:20]}")
         addr = int.from_bytes(rec[1:3], "big")
         kind = rec[3]
         payload = rec[4:-1]
         if kind == 0:
             for i, b in enumerate(payload):
-                mem[base + addr + i] = b
+                a = base + addr + i
+                if a in mem and mem[a] != b:
+                    raise ValueError(f"IHEX overlap conflict @ {a:#x}")
+                mem[a] = b
+        elif kind == 1:
+            break  # EOF
         elif kind == 2:
             base = int.from_bytes(payload, "big") << 4
         elif kind == 4:
             base = int.from_bytes(payload, "big") << 16
+        elif kind in (3, 5):
+            if len(payload) != 4:
+                raise ValueError(f"Invalid IHEX type {kind} payload length {len(payload)}")
+            continue  # start segment / start linear address metadata: ignore
+        else:
+            raise ValueError(f"Unsupported IHEX record type {kind}")
+    if not mem:
+        raise ValueError(f"No IHEX data records for prefix {prefix!r}")
     lo, hi = min(mem), max(mem)
-    buf = bytearray(hi - lo + 1)
+    buf = bytearray(b"\xFF") * (hi - lo + 1)
     for a, b in mem.items():
         buf[a - lo] = b
     return bytes(buf)

@@ -93,7 +93,7 @@ def build_sfx(
     output_exe: Path,
     dev2_target: bytes | None,
     gate_ver: str,
-    preloaded: tuple[bytes, zipfile.ZipFile, bytes, bytes, bytes] | None = None,
+    preloaded: tuple[bytes, list, bytes, bytes, bytes] | None = None,
 ) -> dict:
     if not (official_exe.is_file()):
         raise RuntimeError(f"Missing {official_exe}")
@@ -103,13 +103,14 @@ def build_sfx(
     if preloaded is None:
         raw = official_exe.read_bytes()
         orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
-        old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
-        res_bytes = old_zip.read("DeviceUpdater.resources")
+        with zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r") as old_zip:
+            members = [(info, old_zip.read(info.filename)) for info in old_zip.infolist()]
+        res_bytes = next(d for i, d in members if i.filename == "DeviceUpdater.resources")
         entries = parse_dotnet_resources(res_bytes)
         off_dev1 = decode_ihex(entries, "Dev1FWLine")
         off_dev2 = decode_ihex(entries, "Dev2FWLine")
     else:
-        raw, old_zip, res_bytes, off_dev1, off_dev2 = preloaded
+        raw, members, res_bytes, off_dev1, off_dev2 = preloaded
     assert len(off_dev2) == SIZE
 
     expected_dev2 = off_dev2 if dev2_target is None else dev2_target
@@ -117,8 +118,8 @@ def build_sfx(
 
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w") as nz:
-        for info in old_zip.infolist():
-            data = new_res if info.filename == "DeviceUpdater.resources" else old_zip.read(info.filename)
+        for info, info_data in members:
+            data = new_res if info.filename == "DeviceUpdater.resources" else info_data
             zi = zipfile.ZipInfo(filename=info.filename, date_time=info.date_time)
             zi.compress_type = info.compress_type
             zi.external_attr = info.external_attr
@@ -145,9 +146,9 @@ def build_sfx(
         assert struct.unpack_from("<II", rb, dd_off + 4 * 8) == (0, 0), "Cert table not zeroed"
         rb_zip_len, = struct.unpack_from("<Q", rb, ZIP_LEN_OFFSET)
         assert rb_zip_len == len(zip_bytes), "ZIP len mismatch"
-        rb_zip = zipfile.ZipFile(io.BytesIO(rb[ZIP_START_OFFSET : ZIP_START_OFFSET + rb_zip_len]), "r")
-        assert rb_zip.testzip() is None, "ZIP CRC failed"
-        rb_entries = parse_dotnet_resources(rb_zip.read("DeviceUpdater.resources"))
+        with zipfile.ZipFile(io.BytesIO(rb[ZIP_START_OFFSET : ZIP_START_OFFSET + rb_zip_len]), "r") as rb_zip:
+            assert rb_zip.testzip() is None, "ZIP CRC failed"
+            rb_entries = parse_dotnet_resources(rb_zip.read("DeviceUpdater.resources"))
         assert rb_entries["DevFWVer2"]["val"] == gate_ver, "DevFWVer2 mismatch"
         assert rb_entries["DevFWVer1"]["val"] == STOCK_VER, "DevFWVer1 altered"
         assert decode_ihex(rb_entries, "Dev1FWLine") == off_dev1, "Dev1 altered"
@@ -165,7 +166,7 @@ def build_sfx(
             "dev2_sha256": hashlib.sha256(rb_dev2).hexdigest(),
         }
     finally:
-        if tmp_out.exists():
+        if os.path.lexists(tmp_out):
             tmp_out.unlink()
 
 
@@ -183,13 +184,14 @@ def main() -> None:
     if not (got_sha == exp_sha):
         raise RuntimeError(f"Official EXE SHA-256 mismatch: got {got_sha}, expected {exp_sha}")
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
-    old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
-    res_bytes = old_zip.read("DeviceUpdater.resources")
+    with zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r") as old_zip:
+        members = [(info, old_zip.read(info.filename)) for info in old_zip.infolist()]
+    res_bytes = next(d for i, d in members if i.filename == "DeviceUpdater.resources")
     entries = parse_dotnet_resources(res_bytes)
     stock_dev1 = decode_ihex(entries, "Dev1FWLine")
     stock_dev2 = decode_ihex(entries, "Dev2FWLine")
     patched_dev2, _, _, _ = build_patched_image(stock_dev2)
-    preloaded = (raw, old_zip, res_bytes, stock_dev1, stock_dev2)
+    preloaded = (raw, members, res_bytes, stock_dev1, stock_dev2)
 
     unlock_out = out_dir / f"ViperMiniSE_009F009E_Unlock_v{UPGRADE_GATE_VER}.exe"
     rollback_out = out_dir / f"ViperMiniSE_009F009E_Rollback_v{STOCK_VER}.exe"

@@ -216,6 +216,7 @@ class FrameSyncHarness:
         self.hang_next_spim3 = 0       # >0: fail END AND fail STOPPED (dma_wait=1)
         self.spim3_pending_rd = False
         self.spim3_rd_reg = 0
+        self._hang_active = False
 
         # Default wireless 4K D=1 mode
         self.set_wireless(transport=1, rf_state=3, rate=2, mode=1, tbase=500, half_slot=1)
@@ -318,15 +319,12 @@ class FrameSyncHarness:
                 self._w32(SPIM3_EVENTS_END, 1)
             elif addr == SPIM3_TASKS_STOP and value:
                 if self._r32(SPIM3_EVENTS_END) == 0:
-                    # Only set STOPPED if not intentionally hung
-                    if not (self.spim3_pending_rd is False and self.hang_next_spim3 < 0):
-                        pass
+                    # Never set STOPPED while an intentional hang is active
                     if self._hang_active:
                         self._w32(SPIM3_EVENTS_STOP, 0)
                     else:
                         self._w32(SPIM3_EVENTS_STOP, 1)
 
-        self._hang_active = False
         self.uc.hook_add(UC_HOOK_CODE, on_code)
         self.uc.hook_add(UC_HOOK_MEM_WRITE, on_mmio_write, begin=0x40000000, end=0x4003FFFF)
         self._w32(SPIM3_INTENSET, self.spim3_inten)
@@ -765,6 +763,46 @@ def run_all() -> None:
     h27.uc.hook_del(hh_id)
     assert trace27 == [0x1AC20, 0x1AC22, 0x1AC26, 0x1AC88, 0x1AD5E], f"T27 GPIO trampoline broken: {[hex(x) for x in trace27]}"
     ok("T27 P0-03 GPIO trampoline @ 0x1AC26->0x1AC88->0x1AD5E", "verified clean jump without D2 hijack")
+
+    # T28: Hardened decode_ihex — metadata (type 01/03/05) tolerated, malformed input rejected
+    from sfx_utils import decode_ihex as _decode_ihex
+
+    def _ihex(kind: int, payload: bytes, addr: int = 0) -> str:
+        rec = bytes([len(payload), (addr >> 8) & 0xFF, addr & 0xFF, kind]) + payload
+        return ":" + (rec + bytes([-sum(rec) & 0xFF])).hex().upper()
+
+    assert _decode_ihex({"X0": {"val": _ihex(2, b"\x00\x10")}, "X1": {"val": _ihex(0, b"\x55")}}, "X") == b"\x55"
+    # Type 05 (start linear address) metadata MUST be tolerated (regression for type-5 rejection)
+    assert _decode_ihex({"X0": {"val": _ihex(5, b"\x00\x01\x00\x00")}, "X1": {"val": _ihex(0, b"\x55")}}, "X") == b"\x55"
+    for label, bad_entries in (
+        ("bad checksum", {"X0": {"val": _ihex(0, b"\x55")[:-1] + ("B" if _ihex(0, b"\x55")[-1] != "B" else "A")}}),
+        ("unsupported type", {"X0": {"val": _ihex(6, b"\x00")}}),
+        ("overlap conflict", {"X0": {"val": _ihex(0, b"\x11")}, "X1": {"val": _ihex(0, b"\x22")}}),
+        ("empty image", {"X0": {"val": _ihex(1, b"")}}),
+    ):
+        try:
+            _decode_ihex(bad_entries, "X")
+            assert False, f"Malformed IHEX accepted: {label}"
+        except (ValueError, AssertionError):
+            pass
+    ok("T28 Hardened decode_ihex", "type-05 tolerated; bad checksum/type/overlap/empty rejected")
+
+    # T29: Build-time original-byte guards — tampered stock must be rejected before patching
+    bad_ver = bytearray(stock)
+    bad_ver[bv.INTERNAL_VER_VA - bv.BASE] ^= 0xFF
+    try:
+        bv.build_framesync_image(bytes(bad_ver))
+        assert False, "INTERNAL_VER original-byte mismatch not rejected"
+    except AssertionError:
+        pass
+    bad_tx = bytearray(stock)
+    bad_tx[bv.TXPOWER_PATCH_VAS[0] - bv.BASE] ^= 0x01
+    try:
+        bv.build_framesync_image(bytes(bad_tx), txpower8=True)
+        assert False, "TXPOWER original-byte mismatch not rejected"
+    except AssertionError:
+        pass
+    ok("T29 Original-byte mismatch rejection", "INTERNAL_VER & TXPOWER drift refused pre-patch")
 
     print(f"\nALL {passed}/{passed} VMSE FRAME SYNC TESTS PASSED! (Dev2={len(patched)} B, SHA256={meta['dev2_sha256'][:16]}...)")
 

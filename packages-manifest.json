@@ -4,7 +4,7 @@
     "wired": "009E",
     "wireless": "009F"
   },
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-30",
   "distributed_binaries": false,
   "physical_flash_verified": false,
   "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
@@ -31,7 +31,28 @@
       "bytes": 4613946,
       "sha256": "acc2da32d2164fb65b427872f492e0bbae73e888ccaf7afab992b4a69c2c300c",
       "physical_flash_verified": false,
-      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository)."
+      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository).",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "ViperMiniSE_009F009E_FrameSync_MaxRF8dBm_v1.99.00.exe",
+      "role": "unlock",
+      "version": "v1.99.00",
+      "physical_flash_verified": false,
+      "notes": "Offline variant, not redistributed. No hardware validation.",
+      "bytes": 4615560,
+      "sha256": "61c62ebafb83a4b5998f496624340a2d0ac105cf1af2fbb7718f746c108e4cbd",
+      "evidence": "double-build"
+    },
+    {
+      "name": "ViperMiniSE_009F009E_FrameSync_v1.99.00.exe",
+      "role": "unlock",
+      "version": "v1.99.00",
+      "physical_flash_verified": false,
+      "notes": "Offline variant, not redistributed. No hardware validation.",
+      "bytes": 4615558,
+      "sha256": "523f420f2cde483e0cabb1ca0c179176a5bc1a52be9d494a36bf873def373ff7",
+      "evidence": "double-build"
     }
   ]
 }

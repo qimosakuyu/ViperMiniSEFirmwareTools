@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "model": "ViperMiniSE",
+  "snapshot": "2026-12-30",
+  "physical_flash_verified": false,
+  "distributed_binaries": false,
+  "files": [
+    {
+      "name": "ViperMiniSE_009F009E_FrameSync_MaxRF8dBm_v1.99.00.exe",
+      "bytes": 4615560,
+      "sha256": "61c62ebafb83a4b5998f496624340a2d0ac105cf1af2fbb7718f746c108e4cbd",
+      "evidence": "double-build"
+    },
+    {
+      "name": "ViperMiniSE_009F009E_FrameSync_v1.99.00.exe",
+      "bytes": 4615558,
+      "sha256": "523f420f2cde483e0cabb1ca0c179176a5bc1a52be9d494a36bf873def373ff7",
+      "evidence": "double-build"
+    },
+    {
+      "name": "ViperMiniSE_009F009E_Rollback_v1.05.00.exe",
+      "bytes": 4613946,
+      "sha256": "acc2da32d2164fb65b427872f492e0bbae73e888ccaf7afab992b4a69c2c300c",
+      "evidence": "reference-match"
+    }
+  ],
+  "builder": "build_vmse_framesync.py",
+  "builder_sha256": "27af5733515d749f1064c97ffb0c46b35468ef4686bc0574b0738d6a8bcb61bf",
+  "stock_input": {
+    "name": "ViperMiniSignatureEdition_009F009E_FirmwareUpdater_v1.05.00_r1.exe",
+    "sha256": "eeb7aa01cb2dbdd01f584ff487e246abf402588a009dc5c699b7d6bf788c60a0"
+  },
+  "builder_line_endings": "LF"
+}

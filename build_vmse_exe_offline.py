@@ -142,7 +142,8 @@ def build_sfx(
 
     tmp_out = output_exe.with_name(f".{output_exe.name}.{os.getpid()}.tmp")
     try:
-        with open(tmp_out, "xb") as f:\n            f.write(final_exe)
+        with open(tmp_out, "xb") as f:
+            f.write(final_exe)
         rb = tmp_out.read_bytes()
         assert calc_pe_checksum(rb) == struct.unpack_from("<I", rb, csum_off)[0], "PE CheckSum mismatch"
         assert struct.unpack_from("<II", rb, dd_off + 4 * 8) == (0, 0), "Cert table not zeroed"

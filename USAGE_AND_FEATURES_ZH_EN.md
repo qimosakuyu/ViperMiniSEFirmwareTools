@@ -18,8 +18,8 @@
 ### 2.1 本仓库实际固件能力与 RAM 自动重放（毒蝰迷你 SE · 009E/009F · PAW3950 · v1.05.00_r1 基线）
 - **实际能力**: 0B:86 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，通过 RazerConfig 完整解锁 PAW3950 的 8 项底层传感器高级功能（基础 0B:86 解锁包不含硬件帧同步；如需硬件帧同步请使用同仓库 build_vmse_framesync.py 离线合成，均未做真机实测）。
 - **配套驱动**: RazerConfig v1.0.7+（`DEV_SPI_ALLOW` 完整支持）。
-- **大白话解释（断电边界）**: 刷完解锁固件后，鼠标开机默认保持原厂手感；你在 RazerConfig 里调好的全部传感器高级设置（最多记住 16 条）缓存在鼠标内存（RAM）中，切换 DPI 或回报率都不会冲掉。但因为没有写入 Flash，**鼠标彻底关电源开关或没电重启后会恢复原厂默认**，重开 RazerConfig 点一下配置档即可一键写回。
-- **English**: Adds a safe `0B:86` live SPI bridge (op=1/2/3/4) plus a 16-slot RAM replay table so your RazerConfig tweaks survive DPI/mode switches. Volatile across full power-off; baseline 0B:86 package omits hardware Frame Sync (use build_vmse_framesync.py in this repo for the offline-verified Frame Sync variant; no physical flash test).
+- **源码候选（RAM 重放）**：源码包含最多 16 个参数槽位及模式切换后的重放路径；DPI/回报率切换是否保留、设备是否接受重放以及断电后的状态均未完成真机验证。
+- **English**: Source contains a candidate `0B:86` SPI path and 16-slot RAM replay table. DPI/mode-switch persistence, device acceptance, and behavior after power-off are **NOT VERIFIED**.
 
 ### 2.2 传感器扫描帧率预设 / PAW3950 Sensor FPS Presets（`07:42` + `06:53` + `06:62`，共 8 档）
 - **全部可选档位**:
@@ -62,22 +62,11 @@
 - **开 vs 关**: 开启后阻止传感器进入低功耗休眠，架枪静止几秒再瞬间拉枪零唤醒延迟；代价是无线续航缩短，建议打排位开、日常关。
 - **English**: Sets `00:40` bit7 to prevent Rest states, eliminating wake latency at the expense of wireless battery life.
 
-## 3. 使用说明与安全回滚 / Usage & Safe Rollback Guide
+## 3. 离线构建与验证边界 / Offline Build & Validation Boundary
 
-### 中文刷写与回滚步骤
-1. 本仓库遵循零专有文件分发原则，**不在 Releases 分发预打包 EXE**。请先自备对应型号的雷蛇官方原版升级器，在本机运行 `build_vmse_exe_offline.py` 合成解锁包与官方回滚包，并核对 `release-checksums.json` / `SHA256SUMS_PACKAGES.txt` 中的 SHA-256。
-2. **关闭所有鼠标软件并有线直连**：刷写前请先完全退出 **Razer Synapse（雷云）**、**RazerConfig** 以及其他所有鼠标控制软件，避免占用 USB HID 通道；按更新器提示先关闭鼠标电源，再用随附 USB 线将鼠标直连电脑主板后置 USB 口（不要经过不稳定拓展坞）。
-3. **只点右侧「鼠标」更新，严禁点左侧或接收器**：打开双设备更新器后，**只选择并点击右侧的鼠标本体进行更新，绝对不要点击左侧或无线接收器（Dongle）**（本项目补丁仅修改鼠标固件，接收器固件 100% 未动）；刷写过程中切勿拔线或断电。
-4. **刷完直接关闭即可**：进度条走完 **1% → 100%** 并自动重启后，**无论界面显示「更新完成」还是重新退回「需要更新。」，都直接关闭更新器即可继续使用**（旧版 `livehook` 构建未修改固件本体内上报的版本号，刷完重启后更新器退回「需要更新。」、**RazerConfig** 仍显示原厂版本号属正常现象；新版 Frame Sync 构建已同步上报 `v1.99.00`）。
-5. **验证与使用**：打开配套轻量驱动 **RazerConfig**（https://github.com/qimosakuyu/RazerConfig），修改任意高级传感器项并点击「应用」，看到底部提示「已回读确认」即代表解锁固件已生效（切勿仅凭固件版本号判断是否刷成功）。
-6. **一键回滚官方原厂**：任何时候想恢复原厂固件，关闭所有鼠标软件后运行配套的 `Rollback` / `StockRollback` 官方回滚包，同样只刷鼠标端，进度走到 100% 重启后关闭更新器即可刷回离线校验一致的官方代码段（实机是否允许降级及恢复需自行验证）。
+> **仅限离线研究 / Offline research only**：本仓库没有独立真机刷写、功能读回、RAM 重放、DPI/回报率切换保持、断电、无线稳定性或官方恢复验收。生成的 Unlock/Rollback 文件均为离线研究候选，不是经验证的设备更新器。
+> **不要运行候选 EXE，不要连接设备刷写、降级或恢复，不要执行 USB/HID 写操作。**
+> Do not run generated candidates or use them to flash, downgrade, recover, or write to USB/HID devices.
 
-### English Flashing & Rollback Guide
-1. Following our zero-vendor-binary policy, **no pre-built EXE is distributed in Releases**. Obtain the official Razer stock updater independently, run `build_vmse_exe_offline.py` locally to build the unlock and rollback updaters, and verify SHA-256 checksums against `release-checksums.json` / `SHA256SUMS_PACKAGES.txt`.
-2. **Close all mouse software & connect wired directly**: Fully exit **Razer Synapse**, **RazerConfig**, and any other mouse utilities before flashing. Power the mouse off if prompted, then plug it directly into a motherboard rear USB port with the stock USB cable (avoid unstable USB hubs).
-3. **Update the right-side Mouse tab ONLY — NEVER touch the left/Dongle side**: On dual-device updaters, **only select and update the mouse on the right; never click Update on the left/dongle side** (patches modify mouse firmware only; dongle firmware is 100% untouched). Never unplug during flashing.
-4. **Close the updater once 100% finishes**: After progress runs **1% → 100%** and the mouse reboots, **close the updater regardless of whether it says "Update Complete" or loops back to "Update Required"** (Legacy `livehook` builds leave internal firmware version bytes untouched so looping back to "Update Required" and showing the stock version in **RazerConfig** is normal; newer Frame Sync builds report `v1.99.00`.)
-5. **Verify & configure**: Open **RazerConfig** (https://github.com/qimosakuyu/RazerConfig), apply an advanced sensor setting, and confirm readback verification succeeds (do not rely on the displayed firmware version alone).
-6. **Stock Rollback**: To write offline-verified stock firmware sections (real-hardware downgrade/rollback unverified) at any time, close all mouse software, run the companion `Rollback` / `StockRollback` updater for the mouse only, and close the updater once 100% completes and the mouse reboots.
-
-> **验证说明 / Verification Notice**: 所有构建、反汇编/模拟测试及校验均在离线环境完成；未标注实机验证的版本默认 `physical_confirmation: false`，刷机前请务必保留对应官方回滚包。 / All builds, emulation tests, and checksum audits are performed offline; unless explicitly stated otherwise, `physical_confirmation: false`—always keep the stock rollback package on hand.
+- 允许范围：源码阅读、离线构建、静态分析、模拟测试、文件完整性与 SHA-256 校验。
+- NOT VERIFIED：设备是否接受候选包、传感器实际表现、RAM 重放是否生效、断电状态、接收器状态及官方回滚效果。

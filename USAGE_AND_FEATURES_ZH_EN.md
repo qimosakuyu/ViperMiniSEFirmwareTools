@@ -51,16 +51,16 @@
 
 ### 2.7 高 DPI 平滑（波纹控制） / High-DPI Smoothing & Ripple Control（`0D:4F` mask `0x83`，共 4 档）
 - **全部可选档位**: **全关 Raw（`0x00`）**、**轻度原厂（`0x80`）**、**中度（`0x81`）**、**重度（`0x82`）**。
-- **大白话体感**: 4 档分级调节，日常 400–3200 DPI 选 **全关 Raw** 零滤波延迟最干脆；超高 DPI（6400+）再按需开启中/重度平滑。
-- **English**: 4-step high-DPI smoothing filter (`0D:4F` mask `0x83`): Off/Raw (`0x00`), Light (`0x80`), Medium (`0x81`), Heavy (`0x82`).
+- **大白话体感**: 源码映射四档候选值；滤波行为、端到端延迟及不同 DPI 下的效果均未完成真机测量，不提供 DPI 档位推荐。
+- **English**: Source maps four candidate values for `0D:4F` (`0x00`, `0x80`, `0x81`, `0x82`). Hardware acceptance, filtering behavior, and latency effects are **NOT VERIFIED**.
 
 ### 2.8 直线修正 / Angle Snapping（`00:56`，开 `0x0D` / 关 `0x00`）
-- **开（`0x0D`）vs 关（`0x00`，FPS 推荐）**: 开了把接近水平/垂直的手抖拉直，FPS 竞技玩家建议保持关闭。
-- **English**: On-sensor angle snapping (`00:56`: `0x0D` ON vs `0x00` OFF).
+- **开（`0x0D`）vs 关（`0x00`）**: 源码包含角度修正候选值；实体设备是否执行预测滤波、轨迹变化及竞技影响均未实测，不作使用推荐。
+- **English**: Source maps angle-snapping candidate values at `00:56` (`0x0D` / `0x00`); hardware behavior and tracking effects are **NOT VERIFIED**.
 
 ### 2.9 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
-- **开 vs 关**: 开启后阻止传感器进入低功耗休眠，架枪静止几秒再瞬间拉枪零唤醒延迟；代价是无线续航缩短，建议打排位开、日常关。
-- **English**: Sets `00:40` bit7 to prevent Rest states, eliminating wake latency at the expense of wireless battery life.
+- **开 vs 关**: 源码请求设置 `00:40` bit7；设备是否接受、Rest 状态、首帧唤醒延迟和无线续航变化均未完成真机验证，不提供使用推荐。
+- **English**: Requests a change to `00:40` bit7. Device acceptance, Rest-state transitions, wake latency, and battery impact are **NOT VERIFIED**.
 
 ## 3. 离线构建与验证边界 / Offline Build & Validation Boundary
 

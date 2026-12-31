@@ -17,7 +17,7 @@
 
 ### 2.1 本仓库实际固件能力与 RAM 自动重放（毒蝰迷你 SE · 009E/009F · PAW3950 · v1.05.00_r1 基线）
 - **源码候选能力**：离线源码包含 `0B:86` SPI 命令路径、最多 16 槽 RAM 重放结构及多项 PAW3950 参数候选；设备是否接受命令、模式切换是否重放、帧率/延迟/功耗及硬件帧同步效果均未完成真机验证。
-- **配套驱动**: RazerConfig v1.0.7+（`DEV_SPI_ALLOW` 完整支持）。
+- **配套驱动源码路径**：RazerConfig 包含 `DEV_SPI_ALLOW` 设备分支；本型号识别、命令接受与硬件功能效果尚未完成真机验证。
 - **源码候选（RAM 重放）**：源码包含最多 16 个参数槽位及模式切换后的重放路径；DPI/回报率切换是否保留、设备是否接受重放以及断电后的状态均未完成真机验证。
 - **English**: Source contains a candidate `0B:86` SPI path and 16-slot RAM replay table. DPI/mode-switch persistence, device acceptance, and behavior after power-off are **NOT VERIFIED**.
 

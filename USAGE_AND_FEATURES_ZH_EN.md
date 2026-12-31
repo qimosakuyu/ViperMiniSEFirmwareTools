@@ -36,18 +36,18 @@
 - **English**: Requests SPI frame-sampling alignment to the polling clock (`0D:48` bit0). Device behavior, tracking jitter, and end-to-end latency are **NOT VERIFIED**; phase estimates are not measurements.
 
 ### 2.4 动态降频抑制 / CPI Downshift Disable（`05:44` bit6，默认 / 关闭）
-- **默认（`0x00`）vs 关闭降频（`0x40`）**: 禁止 PAW3950 在低速微动时自动降频，让极慢速微调与高速甩枪手感完全一致。
-- **English**: Disables PAW3950 low-speed internal downshifting (`05:44` bit6: `0x00` default vs `0x40` disabled).
+- **默认（`0x00`）vs 设置候选（`0x40`）**: 源码包含 PAW3950 `05:44` bit6 候选；设备是否接受、内部降档行为与不同速度下的灵敏度变化均未实测。
+- **English**: Source maps a PAW3950 `05:44` bit6 candidate (`0x00` / `0x40`). Hardware acceptance and CPI downshift behavior are **NOT VERIFIED**.
 
 ### 2.5 落地响应 / Landing Response（`0C:4D` + `18:54`，共 4 档）
-- **全部可选档位**: **6.25 ms 极短（`0x02/0x02`）**、**12.5 ms 适中（`0x04/0x04`）**、**450 ms 原厂（`0x90/0x90`）**、**固件高 CPI（`0x10/0x10`）**。
-- **大白话体感**: 低敏 FPS 频繁抬鼠落回垫子时，切到 **6.25 ms** 或 **12.5 ms** 落地秒跟手，不吞刚落地的前几毫米位移。
-- **English**: Controls tracking recovery time after landing (`0C:4D` + `18:54`): 6.25 ms Raw, 12.5 ms Balanced, 450 ms Stock, or FW High-CPI.
+- **源码候选值**: `0x02/0x02`、`0x04/0x04`、`0x90/0x90`、`0x10/0x10`。这些值对应代码映射；6.25/12.5/450 ms 等标签未经实体设备时序测量，不能视为实测恢复时间。
+- **大白话体感**: 该选项旨在调整抬起/落地后的跟踪恢复参数；实际恢复时间、首段位移丢失与轨迹变化均未完成真机验证，不作 FPS 推荐。
+- **English**: Source maps candidate values for landing response (`0C:4D` + `18:54`). The 6.25/12.5/450ms labels are not hardware timing measurements; actual tracking recovery is **NOT VERIFIED**.
 
 ### 2.6 静止微动死区 / Static Deadzone（`06:6B` bit0..5，共 3 档）
 - **全部可选档位**: **全关 Raw（`0x00`）**、**轻度原厂（`0x20`）**、**强防震（`0x3F`）**。
-- **大白话体感**: 追求零死区极致微调选 **全关 Raw**；桌面易共振导致准星自漂选 **强防震**。
-- **English**: Stationary micro-jitter deadzone (`06:6B` mask `0x3F`): Off/Raw (`0x00`), Clean/Stock (`0x20`), or Steady (`0x3F`).
+- **大白话体感**: 源码提供 Raw/Stock/Steady 三组死区候选；桌面振动抑制、微动阈值与光标漂移效果均未完成真机测量，不提供档位推荐。
+- **English**: Source maps three candidate values for `06:6B` (`0x00`, `0x20`, `0x3F`). Deadzone thresholds, jitter suppression, and tracking effects are **NOT VERIFIED**.
 
 ### 2.7 高 DPI 平滑（波纹控制） / High-DPI Smoothing & Ripple Control（`0D:4F` mask `0x83`，共 4 档）
 - **全部可选档位**: **全关 Raw（`0x00`）**、**轻度原厂（`0x80`）**、**中度（`0x81`）**、**重度（`0x82`）**。

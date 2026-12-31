@@ -228,6 +228,8 @@ def main() -> None:
         r_roll = build_sfx(official_exe, staged_rollback, None, ROLLBACK_GATE_VER, preloaded)
         publish_output_pair([staged_unlock, staged_rollback], [unlock_out, rollback_out],
                              out_dir / f"{unlock_out.stem}-build-complete.json")
+    r_unlock["path"] = str(unlock_out)
+    r_roll["path"] = str(rollback_out)
     print("UNLOCK  :", r_unlock)
     print("ROLLBACK:", r_roll)
     print("VMSE_EXES_VERIFIED_OK")
